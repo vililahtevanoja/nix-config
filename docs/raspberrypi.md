@@ -9,7 +9,7 @@ discovery.
 - `vili` has passwordless sudo and is a trusted Nix user, so that key grants
   admin access.
 - Home Manager is not included; the `vili@raspberrypi` profile is separate.
-- Services: [Bifrost](bifrost.md).
+- Services: [Bifrost](bifrost.md), [agentgateway](agentgateway.md).
 
 ## Install from Raspberry Pi OS
 

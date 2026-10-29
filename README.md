@@ -37,9 +37,12 @@ NixOS system and SD image for a Raspberry Pi 4.
 │     └─ vili-rmbp.nix
 ├─ hosts/
 │  └─ raspberrypi.nix         # NixOS system and SD image settings
+├─ pkgs/
+│  └─ agentgateway.nix        # prebuilt agentgateway release for the Pi
 ├─ docs/
 │  ├─ raspberrypi.md          # Pi install and remote deployment
-│  └─ bifrost.md              # Bifrost service on the Pi
+│  ├─ bifrost.md              # Bifrost service on the Pi
+│  └─ agentgateway.md         # agentgateway service on the Pi
 └─ dev-flakes/
    └─ nodejs-version-pinned.nix
 ```
@@ -108,3 +111,4 @@ for a Raspberry Pi 4, managed remotely from WSL.
 
 - [Install NixOS and manage the Pi remotely](docs/raspberrypi.md)
 - [Bifrost on the Pi](docs/bifrost.md)
+- [agentgateway on the Pi](docs/agentgateway.md)

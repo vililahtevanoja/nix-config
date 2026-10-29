@@ -1,7 +1,39 @@
-{ bifrost, pkgs, ... }:
+{
+  bifrost,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   bifrostPackages = bifrost.packages.${pkgs.stdenv.hostPlatform.system};
+
+  agentgateway = pkgs.callPackage ../pkgs/agentgateway.nix { };
+  agentgatewayConfig = (pkgs.formats.yaml { }).generate "agentgateway.yaml" {
+    config = {
+      adminAddr = "127.0.0.1:15000";
+      statsAddr = "127.0.0.1:15020";
+      readinessAddr = "127.0.0.1:15021";
+    };
+    # A named gateway because `llm.port` would listen on all interfaces.
+    gateways.llm = {
+      port = 4000;
+      bindAddress = "127.0.0.1";
+    };
+    llm = {
+      gateways = [ "llm" ];
+      models = [
+        {
+          # Same `openai/<model>` naming as Bifrost.
+          name = "openai/*";
+          provider = "openAI";
+          # agentgateway expands environment variables across the whole file at startup.
+          params.apiKey = "$OPENAI_API_KEY";
+          transformation.model = ''llmRequest.model.stripPrefix("openai/")'';
+        }
+      ];
+    };
+  };
 in
 {
   nixpkgs.hostPlatform = "aarch64-linux";
@@ -66,6 +98,24 @@ in
   };
 
   systemd.services.bifrost.serviceConfig.Restart = "on-failure";
+
+  systemd.services.agentgateway = {
+    description = "agentgateway LLM proxy";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe agentgateway} -f ${agentgatewayConfig}";
+      # Separate from Bifrost's env file so each key can be rotated independently.
+      EnvironmentFile = "/var/lib/secrets/agentgateway.env";
+      DynamicUser = true;
+      Restart = "on-failure";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+      NoNewPrivileges = true;
+    };
+  };
 
   users.users.vili = {
     isNormalUser = true;
