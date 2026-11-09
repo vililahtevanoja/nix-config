@@ -6,7 +6,9 @@
 - Secrets are in `/var/lib/secrets/bifrost.env` (root, 0600), which the service
   reads at start. Never put secrets in `hosts/raspberrypi.nix`, because the Nix
   store is world-readable.
-- The upstream flake is pinned in `flake.lock`. Only the Pi imports its module.
+- The package and module come from nixpkgs (the locked `unstable` input), so
+  updating the lock can upgrade Bifrost. Back up the state first (see
+  [Operate](#operate)).
 
 ## First deployment
 

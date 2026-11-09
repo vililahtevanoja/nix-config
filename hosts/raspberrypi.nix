@@ -1,13 +1,10 @@
 {
-  bifrost,
   lib,
   pkgs,
   ...
 }:
 
 let
-  bifrostPackages = bifrost.packages.${pkgs.stdenv.hostPlatform.system};
-
   agentgateway = pkgs.callPackage ../pkgs/agentgateway.nix { };
   agentgatewayConfig = (pkgs.formats.yaml { }).generate "agentgateway.yaml" {
     config = {
@@ -67,17 +64,6 @@ in
 
   services.bifrost = {
     enable = true;
-    # The pinned upstream release still has stale npm/vendor hashes and the pre-Vite Next.js patch.
-    package =
-      (bifrostPackages.bifrost-http.override {
-        bifrost-ui = bifrostPackages.bifrost-ui.overrideAttrs (previous: {
-          npmDeps = previous.npmDeps.overrideAttrs {
-            outputHash = "sha256-sH7vaaCBRLSwDUNj/C1mwQtaQ+1Ft8AJkILHnugkceQ=";
-          };
-          postPatch = "";
-        });
-      }).overrideAttrs
-        { vendorHash = "sha256-+hoVvwoG3AV0QzqFfIvcPFwy6yd1T4Wuv+6TwY02tmk="; };
     host = "127.0.0.1";
     port = 8080;
     openFirewall = false;
@@ -96,8 +82,6 @@ in
       ];
     };
   };
-
-  systemd.services.bifrost.serviceConfig.Restart = "on-failure";
 
   systemd.services.agentgateway = {
     description = "agentgateway LLM proxy";
