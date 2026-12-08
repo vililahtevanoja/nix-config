@@ -104,6 +104,8 @@ in
   users.users.vili = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
+    # Keep the user manager and /run/user running without an open session.
+    linger = true;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJX79fSTodkgMfE7rOlcboCmcb/+EVRrarLL9PU77DtN"
     ];
@@ -134,7 +136,11 @@ in
     ];
   };
 
-  environment.systemPackages = [ pkgs.git ];
+  environment.systemPackages = [
+    pkgs.git
+    pkgs.herdr
+    pkgs.herdr-core
+  ];
 
   image.baseName = "nixos-raspberrypi";
   # Produce a plain .img that Windows Raspberry Pi Imager can write directly.

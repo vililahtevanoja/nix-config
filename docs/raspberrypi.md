@@ -9,6 +9,7 @@ discovery.
 - `vili` has passwordless sudo and is a trusted Nix user, so that key grants
   admin access.
 - Home Manager is not included; the `vili@raspberrypi` profile is separate.
+- Tools: `git`, `herdr` and `herdr-core` (`hc`) are installed system-wide.
 - Services: [Bifrost](bifrost.md), [agentgateway](agentgateway.md).
 
 ## Install from Raspberry Pi OS
