@@ -83,6 +83,8 @@ Edit `hosts/raspberrypi.nix`, then run from the repository root:
 ```sh
 mise run pi:build    # build without activating
 mise run pi:switch   # build and activate
+mise run pi:test     # activate until the next reboot
+mise run pi:boot     # activate at the next reboot
 ```
 
 The first run needs `mise trust`. The tasks are defined in `mise.toml`.
@@ -93,7 +95,7 @@ The first run needs `mise trust`. The tasks are defined in `mise.toml`.
   current `flake.lock`. Updating the lock updates the Pi.
 - Keep an SSH session open until a fresh connection works:
   `ssh vili@raspberrypi.local 'nixos-version; systemctl --failed --no-pager'`.
-- For SSH or network changes, run `test` first and confirm a second SSH
+- For SSH or network changes, run `mise run pi:test` first and confirm a second SSH
   connection works. `test` doesn't change the boot default, but it won't undo a
   lost connection.
 - Keep physical access available for boot-related changes.

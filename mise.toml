@@ -1,19 +1,20 @@
+[vars]
+pi_host = "vili@raspberrypi.local"
+# path:. deploys the working tree as is, including uncommitted changes.
+pi_rebuild = "nix shell --inputs-from path:. unstable#nixos-rebuild-ng --command nixos-rebuild --flake path:.#raspberrypi --build-host {{vars.pi_host}} --target-host {{vars.pi_host}} --sudo --max-jobs 2 --cores 2"
+
 [tasks."pi:build"]
 description = "Build the Raspberry Pi system on the Pi without activating it"
-# path:. deploys the working tree as is, including uncommitted changes.
-run = '''
-nix shell --inputs-from path:. unstable#nixos-rebuild-ng --command \
-  nixos-rebuild build --flake path:.#raspberrypi \
-  --build-host vili@raspberrypi.local \
-  --target-host vili@raspberrypi.local --sudo --max-jobs 2 --cores 2
-'''
+run = "{{vars.pi_rebuild}} build"
 
 [tasks."pi:switch"]
 description = "Build and activate the Raspberry Pi system over SSH"
-# path:. deploys the working tree as is, including uncommitted changes.
-run = '''
-nix shell --inputs-from path:. unstable#nixos-rebuild-ng --command \
-  nixos-rebuild switch --flake path:.#raspberrypi \
-  --build-host vili@raspberrypi.local \
-  --target-host vili@raspberrypi.local --sudo --max-jobs 2 --cores 2
-'''
+run = "{{vars.pi_rebuild}} switch"
+
+[tasks."pi:test"]
+description = "Activate on the Raspberry Pi until the next reboot"
+run = "{{vars.pi_rebuild}} test"
+
+[tasks."pi:boot"]
+description = "Make the new system the Raspberry Pi boot default without activating it"
+run = "{{vars.pi_rebuild}} boot"
