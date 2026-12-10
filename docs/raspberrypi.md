@@ -78,21 +78,19 @@ step 5.
 
 ## Deploy changes from WSL
 
-Edit `hosts/raspberrypi.nix`, then:
+Edit `hosts/raspberrypi.nix`, then run from the repository root:
 
 ```sh
-cd /home/vili/dev/nix-config
-nix shell --inputs-from path:. unstable#nixos-rebuild-ng --command \
-  nixos-rebuild switch --flake 'path:.#raspberrypi' \
-  --build-host vili@raspberrypi.local \
-  --target-host vili@raspberrypi.local --sudo --max-jobs 2 --cores 2
+mise run pi:build    # build without activating
+mise run pi:switch   # build and activate
 ```
+
+The first run needs `mise trust`. The tasks are defined in `mise.toml`.
 
 - The PC evaluates the config, the Pi builds it, and the result is activated on
   the Pi. You don't need to reflash or keep a checkout on the Pi.
 - It deploys the WSL working tree, including uncommitted changes and the
   current `flake.lock`. Updating the lock updates the Pi.
-- Use `build` instead of `switch` to build without activating.
 - Keep an SSH session open until a fresh connection works:
   `ssh vili@raspberrypi.local 'nixos-version; systemctl --failed --no-pager'`.
 - For SSH or network changes, run `test` first and confirm a second SSH
